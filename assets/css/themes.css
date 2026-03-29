@@ -1,0 +1,462 @@
+/**
+ * QuickPOS Theme Engine
+ * 3 themes: dark | light | glass (iOS glassmorphism)
+ * Admin selects active theme — stored in DB settings + localStorage fallback.
+ */
+
+/* ═══════════════════════════════════════════════════════════════
+   SHARED DESIGN TOKENS (all themes)
+═══════════════════════════════════════════════════════════════ */
+:root {
+  --radius:    12px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --mono:      'IBM Plex Mono', monospace;
+  --sans:      'Inter', system-ui, sans-serif;
+  --accent:    #6c8fff;
+  --accent2:   #38e8b0;
+  --danger:    #ff5c6a;
+  --warning:   #ffb547;
+  --success:   #22c55e;
+  --info:      #38bdf8;
+
+  /* Animation tokens */
+  --spring:    cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-out:  cubic-bezier(0.16, 1, 0.3, 1);
+  --duration:  0.22s;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   THEME 1 – DARK  (default)
+═══════════════════════════════════════════════════════════════ */
+[data-theme="dark"] {
+  --bg:          #0f1117;
+  --bg2:         #080a0f;
+  --surface:     #181c24;
+  --surface2:    #1e2330;
+  --card:        #1e2330;
+  --card2:       #242938;
+  --border:      #2a3042;
+  --border2:     #323a52;
+  --text:        #e8ecf4;
+  --text2:       #b4bcce;
+  --muted:       #7b8599;
+  --shadow:      rgba(0,0,0,0.55);
+  --shadow-sm:   rgba(0,0,0,0.30);
+  --overlay:     rgba(0,0,0,0.72);
+  --accent:      #6c8fff;
+  --accent2:     #38e8b0;
+  --nav-bg:      #13171f;
+  --nav-border:  #22283a;
+  --input-bg:    #1a1f2e;
+  --btn-text:    #ffffff;
+  --badge-bg:    rgba(108,143,255,0.12);
+  --badge-text:  #8daaff;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   THEME 2 – LIGHT
+═══════════════════════════════════════════════════════════════ */
+[data-theme="light"] {
+  --bg:          #f0f4fa;
+  --bg2:         #e8ecf5;
+  --surface:     #ffffff;
+  --surface2:    #f7f9fc;
+  --card:        #ffffff;
+  --card2:       #f3f6fb;
+  --border:      #d6dde9;
+  --border2:     #c2cbdc;
+  --text:        #1a2035;
+  --text2:       #3d4a62;
+  --muted:       #6e7d99;
+  --shadow:      rgba(0,0,0,0.10);
+  --shadow-sm:   rgba(0,0,0,0.06);
+  --overlay:     rgba(0,0,0,0.55);
+  --accent:      #3d6fef;
+  --accent2:     #0ebc8e;
+  --nav-bg:      #ffffff;
+  --nav-border:  #e2e8f2;
+  --input-bg:    #f5f8ff;
+  --btn-text:    #ffffff;
+  --badge-bg:    rgba(61,111,239,0.10);
+  --badge-text:  #3d6fef;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   THEME 3 – GLASSMORPHISM (iOS 18 style)
+═══════════════════════════════════════════════════════════════ */
+[data-theme="glass"] {
+  --bg:          #0a0e1a;
+  --bg2:         #060810;
+  --surface:     rgba(255,255,255,0.07);
+  --surface2:    rgba(255,255,255,0.05);
+  --card:        rgba(255,255,255,0.09);
+  --card2:       rgba(255,255,255,0.06);
+  --border:      rgba(255,255,255,0.14);
+  --border2:     rgba(255,255,255,0.08);
+  --text:        #f0f4ff;
+  --text2:       #c0c8e0;
+  --muted:       #8090b4;
+  --shadow:      rgba(0,0,10,0.6);
+  --shadow-sm:   rgba(0,0,10,0.35);
+  --overlay:     rgba(0,0,0,0.75);
+  --accent:      #7c9bff;
+  --accent2:     #5ef0cc;
+  --nav-bg:      rgba(10,14,28,0.85);
+  --nav-border:  rgba(255,255,255,0.10);
+  --input-bg:    rgba(255,255,255,0.08);
+  --btn-text:    #ffffff;
+  --badge-bg:    rgba(124,155,255,0.15);
+  --badge-text:  #aac4ff;
+
+  /* Glassmorphism gradient overlays */
+  --glass-grad1: linear-gradient(135deg, rgba(108,143,255,0.15) 0%, rgba(56,232,176,0.08) 100%);
+  --glass-grad2: linear-gradient(135deg, rgba(56,232,176,0.12) 0%, rgba(108,143,255,0.06) 100%);
+}
+
+/* Glass theme body needs animated background */
+[data-theme="glass"] body {
+  background:
+    radial-gradient(ellipse at 20% 10%, rgba(108,143,255,0.18) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 60%, rgba(56,232,176,0.12) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 90%, rgba(255,92,106,0.08) 0%, transparent 50%),
+    #0a0e1a;
+  background-attachment: fixed;
+}
+
+/* Glass cards get frosted glass effect */
+[data-theme="glass"] .card,
+[data-theme="glass"] .glass-card {
+  background: var(--card);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid var(--border);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.08);
+}
+
+[data-theme="glass"] .sidebar,
+[data-theme="glass"] .admin-sidebar,
+[data-theme="glass"] .panel-left {
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   GLASS ANIMATIONS (liquid / reactive)
+═══════════════════════════════════════════════════════════════ */
+[data-theme="glass"] .btn,
+[data-theme="glass"] .npb,
+[data-theme="glass"] .pc,
+[data-theme="glass"] .pmb {
+  position: relative;
+  overflow: hidden;
+  transform: translateZ(0);
+}
+
+[data-theme="glass"] .btn::after,
+[data-theme="glass"] .npb::after,
+[data-theme="glass"] .pc::after,
+[data-theme="glass"] .pmb::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), rgba(255,255,255,0.25) 0%, transparent 60%);
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+
+[data-theme="glass"] .btn:hover::after,
+[data-theme="glass"] .npb:hover::after,
+[data-theme="glass"] .pc:hover::after,
+[data-theme="glass"] .pmb:hover::after {
+  opacity: 1;
+}
+
+/* Liquid ripple on click */
+@keyframes ripple {
+  0%   { transform: scale(0); opacity: 0.5; }
+  100% { transform: scale(4); opacity: 0; }
+}
+
+[data-theme="glass"] .ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.35);
+  pointer-events: none;
+  animation: ripple 0.5s var(--ease-out) forwards;
+}
+
+/* Bounce button active */
+[data-theme="glass"] .btn:active,
+[data-theme="glass"] .npb:active,
+[data-theme="glass"] .pc:active {
+  transform: scale(0.94);
+  transition: transform 0.1s var(--spring);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   GLOBAL BASE STYLES (uses theme vars)
+═══════════════════════════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  font-family: var(--sans);
+  color: var(--text);
+  background: var(--bg);
+  transition: background var(--duration), color var(--duration);
+}
+
+/* Universal card */
+.card {
+  background: var(--card);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  transition: background var(--duration), border-color var(--duration), box-shadow var(--duration);
+}
+.card:hover { box-shadow: 0 4px 20px var(--shadow-sm); }
+
+/* Universal input */
+.qinput {
+  width: 100%;
+  background: var(--input-bg);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  padding: 10px 14px;
+  font-family: var(--sans);
+  font-size: 14px;
+  outline: none;
+  transition: border-color var(--duration);
+}
+.qinput:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(108,143,255,0.15); }
+
+/* Universal button */
+.btn {
+  border: none;
+  border-radius: var(--radius);
+  padding: 11px 20px;
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--duration) var(--ease-out);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn-primary  { background: var(--accent);  color: #fff; }
+.btn-success  { background: var(--success); color: #fff; }
+.btn-danger   { background: var(--danger);  color: #fff; }
+.btn-warning  { background: var(--warning); color: #000; }
+.btn-ghost    { background: transparent; border: 1.5px solid var(--border); color: var(--text); }
+.btn-primary:hover  { filter: brightness(1.12); transform: translateY(-1px); }
+.btn-success:hover  { filter: brightness(1.10); transform: translateY(-1px); }
+.btn-danger:hover   { filter: brightness(1.10); transform: translateY(-1px); }
+.btn-ghost:hover    { border-color: var(--accent); color: var(--accent); }
+.btn:active { transform: scale(0.96); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; filter: none; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: var(--border2); }
+
+/* Badge */
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 9px; border-radius: 99px;
+  font-size: 11px; font-weight: 700; letter-spacing: .04em;
+}
+.badge-accent  { background: var(--badge-bg); color: var(--badge-text); }
+.badge-danger  { background: rgba(255,92,106,0.15); color: var(--danger); }
+.badge-success { background: rgba(34,197,94,0.15); color: var(--success); }
+.badge-warning { background: rgba(255,181,71,0.15); color: var(--warning); }
+.badge-muted   { background: var(--surface2); color: var(--muted); }
+
+/* Table */
+.qtable { width: 100%; border-collapse: collapse; font-size: 13px; }
+.qtable th {
+  text-align: left; padding: 9px 12px;
+  font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted);
+  background: var(--surface2); border-bottom: 1px solid var(--border);
+}
+.qtable td {
+  padding: 10px 12px; border-bottom: 1px solid var(--border);
+  color: var(--text2); vertical-align: middle;
+}
+.qtable tbody tr:last-child td { border-bottom: none; }
+.qtable tbody tr:hover td { background: var(--surface2); }
+
+/* Modal overlay */
+.modal-overlay {
+  display: none; position: fixed; inset: 0;
+  background: var(--overlay);
+  backdrop-filter: blur(6px);
+  z-index: 900; align-items: center; justify-content: center; padding: 16px;
+}
+.modal-overlay.show { display: flex; }
+.modal-box {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 28px; width: 100%; max-width: 480px;
+  box-shadow: 0 24px 64px var(--shadow);
+  animation: modalIn var(--duration) var(--spring) forwards;
+}
+@keyframes modalIn {
+  from { opacity: 0; transform: scale(0.92) translateY(12px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* Toasts */
+.toast-container {
+  position: fixed; bottom: 20px; right: 20px; z-index: 9999;
+  display: flex; flex-direction: column; gap: 8px; align-items: flex-end;
+}
+.toast {
+  padding: 12px 18px; border-radius: 10px; font-size: 13px; font-weight: 600;
+  box-shadow: 0 8px 24px var(--shadow);
+  animation: toastIn 0.3s var(--spring) forwards;
+  max-width: 320px; display: flex; align-items: center; gap: 8px;
+  border: 1px solid var(--border);
+  backdrop-filter: blur(12px);
+  background: var(--surface);
+  color: var(--text);
+}
+.toast.toast-success { border-color: var(--success); }
+.toast.toast-error   { border-color: var(--danger); }
+.toast.toast-warning { border-color: var(--warning); }
+@keyframes toastIn  { from { opacity:0; transform: translateX(20px); } to { opacity:1; transform: translateX(0); } }
+@keyframes toastOut { from { opacity:1; transform: translateX(0); } to { opacity:0; transform: translateX(20px); } }
+
+/* Glass-specific overrides for rounded elements */
+[data-theme="glass"] .btn       { border-radius: 999px; }
+[data-theme="glass"] .qinput    { border-radius: 999px; background: var(--input-bg); backdrop-filter: blur(12px); }
+[data-theme="glass"] .card      { border-radius: 20px; }
+[data-theme="glass"] .modal-box { border-radius: 28px; backdrop-filter: blur(32px); background: rgba(20,28,48,0.85); }
+[data-theme="glass"] .badge     { border-radius: 999px; }
+
+/* Smooth theme transitions */
+body, .card, .sidebar, .btn, .qinput, header, nav, footer, .modal-box {
+  transition:
+    background var(--duration),
+    border-color var(--duration),
+    color var(--duration),
+    box-shadow var(--duration);
+}
+
+/* ════════════════════════════════════════════════════════════
+   GLOBAL NATIVE INPUT / SELECT / TEXTAREA / DATE FIX
+   Overrides browser-default white background on ALL pages.
+   Applies to: admin, cashier, POS, store, login — everywhere.
+   ════════════════════════════════════════════════════════════ */
+
+/* Target every native form element sitewide */
+input,
+input[type="text"],
+input[type="number"],
+input[type="email"],
+input[type="tel"],
+input[type="password"],
+input[type="search"],
+input[type="date"],
+input[type="time"],
+input[type="datetime-local"],
+input[type="month"],
+input[type="week"],
+input[type="url"],
+select,
+textarea {
+  background-color: var(--input-bg, var(--card)) !important;
+  color: var(--text) !important;
+  border-color: var(--border) !important;
+  /* Ensure placeholder is visible */
+}
+
+/* Placeholder text */
+input::placeholder,
+textarea::placeholder {
+  color: var(--muted) !important;
+  opacity: 1;
+}
+
+/* Focus ring */
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none !important;
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 3px rgba(108,143,255,.15) !important;
+}
+
+/* .inp class used across all admin pages */
+.inp {
+  background-color: var(--input-bg, var(--card)) !important;
+  color: var(--text) !important;
+  border-color: var(--border) !important;
+}
+.inp:focus {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 2px rgba(108,143,255,.15) !important;
+}
+.inp::placeholder { color: var(--muted) !important; }
+
+/* Select dropdown arrow colour */
+select {
+  /* Tailwind and browser defaults sometimes force white bg */
+  -webkit-appearance: auto;
+  appearance: auto;
+}
+
+/* Date/time picker icon colour fix (webkit) */
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="time"]::-webkit-calendar-picker-indicator,
+input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+  filter: invert(0.6);
+  cursor: pointer;
+}
+[data-theme="dark"]  input[type="date"]::-webkit-calendar-picker-indicator,
+[data-theme="dark"]  input[type="time"]::-webkit-calendar-picker-indicator,
+[data-theme="glass"] input[type="date"]::-webkit-calendar-picker-indicator,
+[data-theme="glass"] input[type="time"]::-webkit-calendar-picker-indicator {
+  filter: invert(0.8);  /* lighter icon on dark backgrounds */
+}
+
+/* Number input spin buttons */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  opacity: 0.5;
+}
+
+/* Tailwind overrides — these classes hard-code white backgrounds */
+.bg-white    { background-color: var(--card)    !important; color: var(--text) !important; }
+.bg-gray-50  { background-color: var(--surface2, var(--surface)) !important; }
+.bg-gray-100 { background-color: var(--surface) !important; }
+.text-gray-900 { color: var(--text)  !important; }
+.text-gray-800 { color: var(--text)  !important; }
+.text-gray-700 { color: var(--text2, var(--text)) !important; }
+.text-gray-600 { color: var(--muted) !important; }
+.text-gray-500 { color: var(--muted) !important; }
+.text-gray-400 { color: var(--muted) !important; }
+.border-gray-200,
+.border-gray-300,
+.divide-gray-200 > * + * { border-color: var(--border) !important; }
+
+/* Table rows on admin pages */
+.divide-y > tr,
+tbody > tr { border-color: var(--border) !important; }
+tbody > tr:hover { background-color: var(--surface2, var(--surface)) !important; }
+
+/* Fix white cards that Tailwind forces */
+.rounded-xl,
+.rounded-2xl,
+.shadow-sm { background-color: var(--card) !important; }
+
+/* Transition all form elements smoothly when theme switches */
+input, select, textarea, .inp {
+  transition: background-color .2s, border-color .2s, color .2s !important;
+}

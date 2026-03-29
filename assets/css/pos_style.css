@@ -1,0 +1,56 @@
+body { font-family: 'Inter', sans-serif; }
+.product-card {
+    transition: transform 0.1s;
+    cursor: pointer;
+}
+.product-card:hover {
+    transform: scale(1.02);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+.scrollable-grid {
+    /* Adjusted height calculation for better fit */
+    max-height: calc(100vh - 200px); /* Tweak this value based on header/filter height */
+    overflow-y: auto;
+}
+/* Custom scrollbar for aesthetics */
+.scrollable-grid::-webkit-scrollbar { width: 8px; }
+.scrollable-grid::-webkit-scrollbar-thumb { background-color: #cbd5e1; border-radius: 4px; }
+.scrollable-grid::-webkit-scrollbar-track { background-color: #f1f5f9; }
+
+/* Highlight category button when active */
+.category-button.active {
+    /* Replaced @apply with standard CSS for ring and colors */
+    box-shadow: 0 0 0 4px #a5b4fc; /* Equivalent to ring-4 ring-indigo-300 */
+    background-color: #4f46e5; /* Equivalent to bg-indigo-500 */
+    color: #ffffff; /* Equivalent to text-white */
+}
+
+/* Receipt specific styles (only used in print window) */
+@media print {
+    .receipt-body {
+        width: 58mm; /* Standard thermal printer width */
+        font-family: monospace;
+        font-size: 10px;
+        line-height: 1.4;
+        margin: 0;
+    }
+    .receipt-body h2, .receipt-body h3 {
+        font-size: 12px;
+        margin: 5px 0;
+    }
+    .receipt-body .line {
+        display: flex;
+        justify-content: space-between;
+    }
+    .receipt-body hr {
+        border: 0;
+        border-top: 1px dashed #000;
+        margin: 5px 0;
+    }
+    /* Hide print dialog header/footer */
+    @page {
+        size: auto;
+        margin: 0;
+    }
+}
+
